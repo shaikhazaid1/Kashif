@@ -5,7 +5,10 @@
     --color-on-primary: #FFFFFF;
     --color-overlay: #16304F;
     --color-link: var(--color-primary);
-    --color-primary-hover: #2F5A88;
+    --color-primary-soft: rgba(30, 58, 95, 0.08);
+    --sidebar-width: 248px;
+    --color-primary-border: rgba(30, 58, 95, 0.18);
+    --sidebar-width-collapsed: 76px;
 
     /* ===== Surfaces ===== */
     --color-bg: #F7F8FA;
@@ -74,6 +77,8 @@
     --color-text: #E6EAF0;
     --color-text-muted: #9AA6B4;
     --color-link: #8DB4E2;
+    --color-primary-soft: rgba(141, 180, 226, 0.12);
+    --color-primary-border: rgba(141, 180, 226, 0.28);
 
     --color-safe: #4ADE80;
     --color-safe-bg: #0F2E1C;

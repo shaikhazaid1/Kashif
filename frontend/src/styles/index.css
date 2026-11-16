@@ -8,3 +8,11 @@
 @import "./components/password.css";
 @import "./components/topBar.css";
 @import "./components/page-status.css";
+@import "./components/table.css";
+@import "./components/badge.css";
+@import './components/modal.css';
+@import './components/sidebar.css';
+@import './components/app-bar.css';
+
+
+@import './layouts/app-layout.css';

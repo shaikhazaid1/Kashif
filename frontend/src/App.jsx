@@ -6,26 +6,36 @@ import LoginPage from './features/auth/LoginPage.jsx'
 import RegisterPage from './features/auth/RegisterPage.jsx'
 import HomePage from './features/home/HomePage.jsx'
 import MfaPage from './features/auth/MfaPage.jsx'
+import RoleRoute from './features/auth/components/RoleRoute.jsx'
+import StaffPage from './features/admin/StaffPage.jsx'
+import AppLayout from './layouts/AppLayout.jsx'
+import GuestLayout from './layouts/GuestLayout.jsx'
+import AccountPage from './features/account/AccountPage.jsx'
 
 function App() {
-  return (
-    <>
-      <TopBar />
-      <Routes>
-        <Route element={<GuestRoute />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/mfa" element={<MfaPage />} />
-        </Route>
+ return (
+  <Routes>
+    <Route element={<GuestRoute />}>
+      <Route element={<GuestLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/mfa" element={<MfaPage />} />
+      </Route>
+    </Route>
 
-        <Route element={<ProtectedRoute />}>
-          <Route path="/home" element={<HomePage />} />
+    <Route element={<ProtectedRoute />}>
+      <Route element={<AppLayout />}>
+        <Route path="/home" element={<HomePage />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route element={<RoleRoute allowedRoles={['admin']} />}>
+          <Route path="/admin/staff" element={<StaffPage />} />
         </Route>
+      </Route>
+    </Route>
 
-        <Route path="*" element={<Navigate to="/home" replace />} />
-      </Routes>
-    </>
-  )
+    <Route path="*" element={<Navigate to="/home" replace />} />
+  </Routes>
+)
 }
 
 export default App
