@@ -30,3 +30,11 @@ export function setupMfa() {
 export function verifyMfa(code) {
   return apiPost('/api/auth/mfa/verify', { code })
 }
+
+
+export function changePassword({ currentPassword, newPassword }) {
+  return apiPost('/api/auth/change-password', {
+    current_password: currentPassword,
+    new_password: newPassword,
+  })
+}

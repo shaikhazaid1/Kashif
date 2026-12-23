@@ -47,5 +47,24 @@ services:
     depends_on:
       - backend
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: kashif-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro   # read-only config
+      - caddy_data:/data                       # stores TLS certificates
+    depends_on:
+      - backend
+      - frontend
+
 volumes:
   kashif_db_data:
+  caddy_data:
+
+
+
+
+

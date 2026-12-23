@@ -48,6 +48,11 @@ def get_mfa_pending_user(
 
 def require_role(*allowed_roles: Role):
     def checker(current_user: User = Depends(get_current_user)) -> User:
+        if current_user.must_change_password:
+            raise HTTPException(
+                status_code=403,
+                detail="You must change your temporary password first.",
+            )
         if current_user.role not in allowed_roles:
             raise HTTPException(
                 status_code=403,

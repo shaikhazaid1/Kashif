@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { listStaff } from './adminApi.js'
 import Modal from '../../components/Modal.jsx'
+import Drawer from '../../components/Drawer.jsx'
+import AddStaffForm from './components/AddStaffForm.jsx'
+import TempPasswordNotice from './components/TempPasswordNotice.jsx'
+import StaffDrawer from './components/StaffDrawer.jsx'
 import './admin.css'
 
 const ROLE_LABELS = {
@@ -23,16 +27,48 @@ function StaffPage() {
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState('')
     const [isAddOpen, setIsAddOpen] = useState(false)
+    const [createdStaff, setCreatedStaff] = useState(null)
+    const [selectedId, setSelectedId] = useState(null)
+
+    const selectedMember = staff.find((member) => member.id === selectedId) ?? null
 
     useEffect(() => {
-        listStaff()
-            .then(setStaff)
-            .catch((err) => setError(err.message))
-            .finally(() => setIsLoading(false))
+        function loadStaff() {
+            listStaff()
+                .then(setStaff)
+                .catch((err) => setError(err.message))
+                .finally(() => setIsLoading(false))
+        }
+
+        function handleFocus() {
+            if (document.visibilityState === 'visible') loadStaff()
+        }
+
+        loadStaff()
+        document.addEventListener('visibilitychange', handleFocus)
+
+        return () => document.removeEventListener('visibilitychange', handleFocus)
     }, [])
 
+    
+    function closeAddModal() {
+        setIsAddOpen(false)
+        setCreatedStaff(null)
+    }
+
+    function handleCreated(result) {
+        setCreatedStaff(result)
+        setStaff((current) => [...current, result.user])
+    }
+
+    function handleUpdated(updated) {
+        setStaff((current) =>
+            current.map((member) => (member.id === updated.id ? updated : member))
+        )
+    }
+
     return (
-        <main className="admin-page">
+        <div className="admin-page">
             <div className="admin-page__header">
                 <div>
                     <h1 className="admin-page__title">Staff</h1>
@@ -48,7 +84,6 @@ function StaffPage() {
                     + Add employee
                 </button>
             </div>
-
 
             {error && (
                 <div className="alert alert--error" role="alert">
@@ -73,7 +108,15 @@ function StaffPage() {
                         </thead>
                         <tbody>
                             {staff.map((member) => (
-                                <tr key={member.id}>
+                                <tr
+                                    key={member.id}
+                                    className={`staff-table__row${member.id === selectedId ? ' staff-table__row--selected' : ''}`}
+                                    tabIndex={0}
+                                    onClick={() => setSelectedId(member.id)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === 'Enter') setSelectedId(member.id)
+                                    }}
+                                >
                                     <td>
                                         <span className="staff-table__name">
                                             {member.first_name} {member.last_name}
@@ -109,18 +152,36 @@ function StaffPage() {
                             ))}
                         </tbody>
                     </table>
-                    <Modal
-                        isOpen={isAddOpen}
-                        title="Add employee"
-                        onClose={() => setIsAddOpen(false)}
-                    >
-                        <p>The form will go here.</p>
-                    </Modal>
                 </div>
             )}
 
+            <Modal
+                isOpen={isAddOpen}
+                title={createdStaff ? 'Employee created' : 'Add employee'}
+                onClose={closeAddModal}
+            >
+                {createdStaff ? (
+                    <TempPasswordNotice result={createdStaff} onDone={closeAddModal} />
+                ) : (
+                    <AddStaffForm onCreated={handleCreated} onCancel={closeAddModal} />
+                )}
+            </Modal>
 
-        </main>
+            <Drawer
+                isOpen={Boolean(selectedMember)}
+                title="Staff member"
+                onClose={() => setSelectedId(null)}
+            >
+                {selectedMember && (
+                    <StaffDrawer
+                        key={selectedMember.id}
+                        member={selectedMember}
+                        isSelf={selectedMember.id === user.id}
+                        onUpdated={handleUpdated}
+                    />
+                )}
+            </Drawer>
+        </div>
     )
 }
 

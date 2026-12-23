@@ -3,10 +3,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.core.rate_limit import limiter
 
-
 from app.auth.models import Role, User
 from app.core.database import get_db
-from app.auth.schemas import LoginRequest, RegisterRequest, UserOut
+from app.auth.schemas import ChangePasswordRequest, LoginRequest, RegisterRequest, UserOut
 from app.auth.dependencies import get_current_user
 from app.core.security import DUMMY_HASH, hash_password, verify_password
 from app.auth.cookies import clear_auth_cookies, set_access_cookie, set_mfa_cookie
@@ -88,3 +87,36 @@ def me(current_user: User = Depends(get_current_user)):
 @router.post("/logout", status_code=204)
 def logout(response: Response):
     clear_auth_cookies(response)
+
+
+#########################(/change password)#########################
+
+
+
+@router.post("/change-password", status_code=204)
+@limiter.limit("5/minute")
+def change_password(
+    request: Request,
+    data: ChangePasswordRequest,
+    response: Response,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(data.current_password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect.")
+
+    if verify_password(data.new_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=400,
+            detail="New password must be different from the current one.",
+        )
+
+    current_user.password_hash = hash_password(data.new_password)
+    current_user.must_change_password = False
+    db.commit()
+
+    set_access_cookie(response, current_user)
+
+
+
+    

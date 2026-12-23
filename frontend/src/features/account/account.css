@@ -134,3 +134,45 @@
     padding: var(--space-6) var(--space-4);
   }
 }
+
+
+/* ===== Change password ===== */
+.account-page--narrow {
+  max-width: 520px;
+}
+
+.account-notice {
+  margin: var(--space-3) 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-suspicious-bg);
+  color: var(--color-suspicious);
+  font-size: var(--font-size-sm);
+}
+
+.account-success {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-safe-bg);
+  color: var(--color-safe);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.password-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+a.btn {
+  text-decoration: none;
+}

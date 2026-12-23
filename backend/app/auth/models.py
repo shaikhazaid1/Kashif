@@ -28,6 +28,7 @@ class User(Base):
     #A shared attribute between the server and the mobile device. It is of type `str | None`, meaning it can be empty (e.g., if citizens do not have it, or if an employee has not yet configured it).
     mfa_secret: Mapped[str | None] = mapped_column(String(64), default=None) 
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
     failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0)
     locked_until: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), default=None

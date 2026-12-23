@@ -29,8 +29,17 @@ class UserOut(BaseModel):
     email: str
     phone: str
     role: Role
+    must_change_password: bool
 
 
 class MfaCodeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)

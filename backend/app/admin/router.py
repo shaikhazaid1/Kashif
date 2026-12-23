@@ -61,6 +61,7 @@ def create_staff(
         phone=f"+973{data.phone}",
         password_hash=hash_password(temporary_password),
         role=Role.employee,
+        must_change_password=True,
     )
     db.add(user)
     db.commit()
@@ -108,3 +109,10 @@ def reset_staff_mfa(
     user.mfa_enabled = False
     db.commit()
     return user
+
+
+
+
+
+
+    

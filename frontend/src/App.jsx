@@ -11,6 +11,7 @@ import StaffPage from './features/admin/StaffPage.jsx'
 import AppLayout from './layouts/AppLayout.jsx'
 import GuestLayout from './layouts/GuestLayout.jsx'
 import AccountPage from './features/account/AccountPage.jsx'
+import ChangePasswordPage from './features/account/ChangePasswordPage.jsx'
 
 function App() {
  return (
@@ -27,6 +28,7 @@ function App() {
       <Route element={<AppLayout />}>
         <Route path="/home" element={<HomePage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/account/password" element={<ChangePasswordPage />} />
         <Route element={<RoleRoute allowedRoles={['admin']} />}>
           <Route path="/admin/staff" element={<StaffPage />} />
         </Route>
