@@ -9,6 +9,8 @@ from slowapi.errors import RateLimitExceeded
 
 
 from app.auth import models  # noqa: F401
+from app.analysis import models as analysis_models  # noqa: F401
+from app.reports import models as reports_models  # noqa: F401
 from app.auth.router import router as auth_router
 from app.auth.mfa_router import router as mfa_router
 from app.core.database import Base, engine

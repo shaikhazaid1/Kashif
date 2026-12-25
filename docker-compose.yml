@@ -17,6 +17,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:                  
+      - data                   # only the backend can reach the database
 
   backend:
     build: ./backend
@@ -33,6 +35,23 @@ services:
     depends_on: 
       db:
         condition: service_healthy   # wait until the database is ready
+    networks:                  
+      - default                # so port 8000 still works from the browser
+      - data                   # to reach the database
+      - analysis               # to reach the link analyzer
+
+  analyzer:                    # isolated link analysis service (SR-06)
+    build: ./analyzer
+    container_name: kashif-analyzer
+    volumes:
+      - ./analyzer:/app
+    environment:
+      - WATCHFILES_FORCE_POLLING=true
+    # No "ports": only the backend can call it.
+    # No DATABASE_URL or JWT_SECRET: it has no secrets to steal.
+    networks:
+      - analysis               # receives links from the backend
+      - egress                 # goes out to the internet to check websites
 
   frontend:
     build: ./frontend
@@ -64,7 +83,9 @@ volumes:
   kashif_db_data:
   caddy_data:
 
-
-
-
-
+networks:                      
+  data:
+    internal: true             # no internet: only backend and db
+  analysis:
+    internal: true             # no internet: only backend and analyzer
+  egress:                      # internet access for the analyzer only

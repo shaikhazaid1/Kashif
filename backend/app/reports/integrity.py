@@ -2,8 +2,7 @@ import hashlib
 import hmac
 import json
 
-from app.models import Report
-
+from app.reports.models import Report
 
 def fingerprint(report: Report) -> str:
     payload = json.dumps({

@@ -1,8 +1,7 @@
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from app.models import Report
-
+from app.reports.models import Report
 
 def shared_indicators(a: Report, b: Report) -> set[str]:
     return {i.value for i in a.indicators} & {i.value for i in b.indicators}

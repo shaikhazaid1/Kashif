@@ -7,3 +7,4 @@ email-validator #Ensure that the email format is correct
 pyjwt
 pyotp
 slowapi
+httpx  # the backend calls the link analysis service with it

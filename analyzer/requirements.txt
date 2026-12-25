@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+httpx        # downloads pages and calls RDAP
+tldextract   # finds the real domain inside a URL
+rapidfuzz    # measures how similar two domain names are
+dnspython    # reads DNS records
+ipwhois      # finds the hosting company of an IP

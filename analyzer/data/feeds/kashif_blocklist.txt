@@ -1,0 +1,3 @@
+# Kashif blocklist: links confirmed as fraud by investigators.
+# One link per line. Lines starting with # are ignored.
+http://benefit-bh-verify.com/login

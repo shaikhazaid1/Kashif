@@ -14,3 +14,10 @@ docker-compose.override.yml
 
 # Temporary: waiting for image permission
 frontend/src/assets/images/auth-pearls.jpg
+
+
+
+# Downloaded threat feeds: live malicious links, never commit them
+analyzer/data/feeds/*.txt
+analyzer/data/feeds/*.tmp
+!analyzer/data/feeds/kashif_blocklist.txt
