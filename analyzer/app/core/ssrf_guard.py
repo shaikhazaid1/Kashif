@@ -16,6 +16,9 @@ USER_AGENT = "Mozilla/5.0 (compatible; KashifAnalyzer/1.0)"
 class UnsafeURLError(Exception):
     """Raised when a link is not allowed to be visited."""
 
+class DomainNotFoundError(UnsafeURLError):
+    """The domain does not exist (it may have been taken down). Not an attack."""
+
 
 @dataclass
 class FetchResult:
@@ -41,6 +44,16 @@ def validate_url(url: str) -> tuple[str, int]:
     if not host:
         raise UnsafeURLError("The link has no domain name.")
 
+    # A public website always has a dot in its name (example.com).
+    # Single names like "string", "localhost" or "backend" are never public websites.
+    try:
+        ipaddress.ip_address(host)
+        is_ip = True
+    except ValueError:
+        is_ip = False
+    if not is_ip and "." not in host:
+        raise UnsafeURLError("Please enter a full link, for example https://example.com")
+
     try:
         port = parts.port or (443 if parts.scheme == "https" else 80)
     except ValueError:
@@ -56,7 +69,7 @@ def resolve_public_ip(host: str, port: int) -> str:
     try:
         infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
     except socket.gaierror:
-        raise UnsafeURLError("The domain could not be found.")
+        raise DomainNotFoundError("The domain could not be found.")
 
     ips = {info[4][0].split("%")[0] for info in infos}
     for ip in ips:

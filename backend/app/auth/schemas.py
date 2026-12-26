@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.auth.models import Role
 
+from datetime import datetime
 
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -30,6 +31,8 @@ class UserOut(BaseModel):
     phone: str
     role: Role
     must_change_password: bool
+    mfa_enabled: bool        
+    created_at: datetime
 
 
 class MfaCodeRequest(BaseModel):
@@ -43,3 +46,14 @@ class ChangePasswordRequest(BaseModel):
 
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=12, max_length=128)
+
+
+
+class UpdateProfileRequest(BaseModel):
+    # Only these fields can be changed. Name and role are view-only (FR-05):
+    # sending them is rejected because of extra="forbid".
+    model_config = ConfigDict(extra="forbid")
+
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, pattern=r"^[0-9]{8}$")
+    current_password: str | None = Field(default=None, min_length=1, max_length=128)

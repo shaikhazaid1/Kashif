@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from slowapi.errors import RateLimitExceeded
+from app.analysis.router import router as links_router
 
 
 
@@ -29,6 +30,7 @@ app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 app.include_router(auth_router)
 app.include_router(mfa_router)
 app.include_router(admin_router)
+app.include_router(links_router)
 
 app.add_middleware(
     CORSMiddleware,

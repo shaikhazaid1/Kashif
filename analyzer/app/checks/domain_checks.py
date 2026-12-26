@@ -112,7 +112,21 @@ async def _nothing():
     return None
 
 
-async def run_domain_checks(info: UrlInfo) -> tuple[list[Reason], dict]:
+async def run_domain_checks(info: UrlInfo, reachable: bool = True) -> tuple[list[Reason], dict]:
+    # If the domain does not exist, SSL, DNS and hosting checks would only fail slowly.
+    # The registration record (RDAP) can still tell us when it was created.
+    if not reachable:
+        created = None if info.is_ip else await get_domain_created(info.registered_domain)
+        age_reason, age_days = domain_age_reason(created)
+        details = {
+            "domain_age_days": age_days,
+            "registered_on": created.date().isoformat() if created else None,
+            "ssl": {"valid": None},
+            "dns": {},
+            "hosting": {},
+        }
+        return ([age_reason] if age_reason else []), details
+
     # The three slow lookups run at the same time to save waiting
     created, (ssl_reason, ssl_details), dns_details = await asyncio.gather(
         _nothing() if info.is_ip else get_domain_created(info.registered_domain),

@@ -12,32 +12,34 @@ import AppLayout from './layouts/AppLayout.jsx'
 import GuestLayout from './layouts/GuestLayout.jsx'
 import AccountPage from './features/account/AccountPage.jsx'
 import ChangePasswordPage from './features/account/ChangePasswordPage.jsx'
+import CheckLinkPage from './features/links/CheckLinkPage.jsx'
 
 function App() {
- return (
-  <Routes>
-    <Route element={<GuestRoute />}>
-      <Route element={<GuestLayout />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/mfa" element={<MfaPage />} />
-      </Route>
-    </Route>
-
-    <Route element={<ProtectedRoute />}>
-      <Route element={<AppLayout />}>
-        <Route path="/home" element={<HomePage />} />
-        <Route path="/account" element={<AccountPage />} />
-        <Route path="/account/password" element={<ChangePasswordPage />} />
-        <Route element={<RoleRoute allowedRoles={['admin']} />}>
-          <Route path="/admin/staff" element={<StaffPage />} />
+  return (
+    <Routes>
+      <Route element={<GuestRoute />}>
+        <Route element={<GuestLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/mfa" element={<MfaPage />} />
         </Route>
       </Route>
-    </Route>
 
-    <Route path="*" element={<Navigate to="/home" replace />} />
-  </Routes>
-)
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/account/password" element={<ChangePasswordPage />} />
+          <Route path="/links/check" element={<CheckLinkPage />} />
+          <Route element={<RoleRoute allowedRoles={['admin']} />}>
+            <Route path="/admin/staff" element={<StaffPage />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/home" replace />} />
+    </Routes>
+  )
 }
 
 export default App

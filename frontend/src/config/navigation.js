@@ -9,7 +9,7 @@ export const NAV_GROUPS = [
   {
     id: 'links',
     items: [
-      { label: 'Check a link', icon: 'link', roles: ALL_ROLES, soon: true },
+      { to: '/links/check', label: 'Check a link', icon: 'link', roles: ALL_ROLES },
       { label: 'My reports', icon: 'file', roles: ['citizen'], soon: true },
     ],
   },

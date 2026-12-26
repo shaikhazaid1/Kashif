@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from '../../api/client.js'
+import { apiGet, apiPatch, apiPost } from '../../api/client.js'
 
 export function login(email, password) {
   return apiPost('/api/auth/login', { email, password })
@@ -36,5 +36,15 @@ export function changePassword({ currentPassword, newPassword }) {
   return apiPost('/api/auth/change-password', {
     current_password: currentPassword,
     new_password: newPassword,
+  })
+}
+
+
+
+export function updateProfile({ email, phone, currentPassword }) {
+  return apiPatch('/api/auth/me', {
+    email,
+    phone,
+    current_password: currentPassword || undefined, // not sent when empty
   })
 }

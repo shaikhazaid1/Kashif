@@ -3,7 +3,7 @@ import asyncio
 
 import httpx
 
-from analyzer.app.core.ssrf_guard import UnsafeURLError, safe_fetch
+from app.core.ssrf_guard import UnsafeURLError, safe_fetch
 
 SHOULD_BE_BLOCKED = [
     ("Loopback address", "http://127.0.0.1"),

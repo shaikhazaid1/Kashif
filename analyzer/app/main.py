@@ -1,9 +1,13 @@
 import asyncio
 from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
-
 from app.checks.threat_feeds import download_feeds, feeds_are_old, threat_feeds
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.analyse import analyse_link
+from app.core.ssrf_guard import UnsafeURLError
+
+ANALYSIS_TIMEOUT_SECONDS = 25
 
 REFRESH_EVERY_HOURS = 6
 
@@ -46,3 +50,20 @@ def health():
         "service": "kashif-analyzer",
         "threat_feed_links": len(threat_feeds.urls),
     }
+
+
+
+class AnalyseRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # reject unexpected fields, like the backend does
+    url: str = Field(min_length=1, max_length=2048)
+
+
+@app.post("/analyse")
+async def analyse(data: AnalyseRequest):
+    try:
+        return await asyncio.wait_for(analyse_link(data.url), timeout=ANALYSIS_TIMEOUT_SECONDS)
+    except UnsafeURLError as error:
+        # Our own messages, written for users: safe to show
+        raise HTTPException(status_code=400, detail=str(error))
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="The analysis took too long. Please try again.")

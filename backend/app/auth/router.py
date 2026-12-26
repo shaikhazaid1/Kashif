@@ -5,7 +5,7 @@ from app.core.rate_limit import limiter
 
 from app.auth.models import Role, User
 from app.core.database import get_db
-from app.auth.schemas import ChangePasswordRequest, LoginRequest, RegisterRequest, UserOut
+from app.auth.schemas import ChangePasswordRequest, LoginRequest, RegisterRequest, UpdateProfileRequest, UserOut
 from app.auth.dependencies import get_current_user
 from app.core.security import DUMMY_HASH, hash_password, verify_password
 from app.auth.cookies import clear_auth_cookies, set_access_cookie, set_mfa_cookie
@@ -81,6 +81,39 @@ def login(
 def me(current_user: User = Depends(get_current_user)):
     return current_user
 
+
+@router.patch("/me", response_model=UserOut)
+@limiter.limit("5/minute")
+def update_me(
+    request: Request,
+    response: Response,
+    data: UpdateProfileRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if data.email is not None:
+        new_email = data.email.lower()
+        if new_email != current_user.email:
+            # The email is the sign-in name, so changing it needs the current password
+            if not data.current_password:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Please enter your current password to change your email.",
+                )
+            if not verify_password(data.current_password, current_user.password_hash):
+                raise HTTPException(status_code=400, detail="Current password is incorrect.")
+
+            taken = db.scalar(select(User).where(User.email == new_email, User.id != current_user.id))
+            if taken:
+                raise HTTPException(status_code=409, detail="This email is already registered.")
+            current_user.email = new_email
+
+    if data.phone is not None:
+        current_user.phone = f"+973{data.phone}"
+
+    db.commit()
+    return current_user
+
 #########################(/logout)#########################
 
 
@@ -119,4 +152,3 @@ def change_password(
 
 
 
-    

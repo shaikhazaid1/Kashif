@@ -1,5 +1,7 @@
 """Threat feeds: public lists of known phishing and malware links, stored locally.
 Links are compared on this server, so no user link is ever sent outside (SR-13)."""
+import csv
+import os
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -9,13 +11,7 @@ import httpx
 from app.checks.url_checks import UrlInfo, normalise_url, parse_url
 from app.core.reasons import Reason
 
-FEED_DIR = Path(__file__).resolve().parent.parent / "data" / "feeds"
-
-DOWNLOADED_FEEDS = {
-    "OpenPhish": ("openphish.txt", "https://openphish.com/feed.txt"),
-    "URLhaus": ("urlhaus.txt", "https://urlhaus.abuse.ch/downloads/text_online/"),
-}
-LOCAL_FEED = ("Kashif blocklist", "kashif_blocklist.txt")  # links confirmed by investigators
+FEED_DIR = Path(__file__).resolve().parents[2] / "data" / "feeds"
 MAX_AGE_HOURS = 12
 
 # Big platforms host many users' pages, so only exact links are matched there
@@ -26,11 +22,50 @@ SHARED_PLATFORMS = {
 }
 
 
+# ---------- Where each feed comes from ----------
+
+def _openphish_url() -> str:
+    return "https://openphish.com/feed.txt"
+
+
+def _urlhaus_url() -> str | None:
+    """Since October 2026 URLhaus needs a free Auth-Key inside the URL.
+    This URL must never be printed, because it contains the key."""
+    key = os.getenv("ABUSECH_AUTH_KEY", "").strip()
+    if not key or key.startswith("get-a-free-key"):
+        return None
+    return f"https://urlhaus-api.abuse.ch/v2/files/exports/{key}/recent.csv"
+
+
+def _parse_plain_list(text: str) -> list[str]:
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def _parse_urlhaus_csv(text: str) -> list[str]:
+    """Keep only links that are still online. Comment lines start with #."""
+    rows = csv.reader(line for line in text.splitlines() if line and not line.startswith("#"))
+    links = []
+    for row in rows:
+        url = next((field for field in row if field.startswith("http")), None)
+        if url and "offline" not in row:
+            links.append(url)
+    return links
+
+
+DOWNLOADED_FEEDS = {
+    "OpenPhish": {"file": "openphish.txt", "url": _openphish_url, "parse": _parse_plain_list},
+    "URLhaus": {"file": "urlhaus.txt", "url": _urlhaus_url, "parse": _parse_urlhaus_csv},
+}
+LOCAL_FEED = ("Kashif blocklist", "kashif_blocklist.txt")  # links confirmed by investigators
+
+
 def url_key(url: str) -> str:
     """Compare links without the #fragment and the trailing slash."""
     parts = urlsplit(url)
     return parts._replace(fragment="").geturl().rstrip("/")
 
+
+# ---------- Searching ----------
 
 class ThreatFeeds:
     def __init__(self) -> None:
@@ -38,8 +73,8 @@ class ThreatFeeds:
         self.hosts: dict[str, str] = {}   # host -> feed name
 
     def _files(self):
-        for name, (filename, _) in DOWNLOADED_FEEDS.items():
-            yield name, FEED_DIR / filename
+        for name, feed in DOWNLOADED_FEEDS.items():
+            yield name, FEED_DIR / feed["file"]
         yield LOCAL_FEED[0], FEED_DIR / LOCAL_FEED[1]
 
     def load(self) -> None:
@@ -69,9 +104,13 @@ class ThreatFeeds:
         return None
 
 
+# ---------- Downloading ----------
+
 def feeds_are_old() -> bool:
-    for filename, _ in DOWNLOADED_FEEDS.values():
-        path = FEED_DIR / filename
+    for feed in DOWNLOADED_FEEDS.values():
+        if feed["url"]() is None:
+            continue  # feed is not configured, nothing to refresh
+        path = FEED_DIR / feed["file"]
         if not path.exists() or time.time() - path.stat().st_mtime > MAX_AGE_HOURS * 3600:
             return True
     return False
@@ -82,17 +121,24 @@ def download_feeds() -> dict[str, str]:
     FEED_DIR.mkdir(parents=True, exist_ok=True)
     results = {}
     with httpx.Client(timeout=30, follow_redirects=True) as client:
-        for name, (filename, url) in DOWNLOADED_FEEDS.items():
-            path = FEED_DIR / filename
+        for name, feed in DOWNLOADED_FEEDS.items():
+            url = feed["url"]()
+            if url is None:
+                results[name] = "skipped (no Auth-Key in .env)"
+                continue
+            path = FEED_DIR / feed["file"]
             try:
                 response = client.get(url)
                 response.raise_for_status()
+                links = feed["parse"](response.text)
                 temp = path.with_suffix(".tmp")
-                temp.write_text(response.text, encoding="utf-8")
+                temp.write_text("\n".join(links), encoding="utf-8")
                 temp.replace(path)  # replace in one step: never a half-written file
-                results[name] = f"{len(response.text.splitlines())} links"
+                results[name] = f"{len(links)} links"
             except httpx.HTTPError as error:
-                results[name] = f"failed ({type(error).__name__}), keeping the old copy"
+                # Only the error type is shown: the URL may contain the Auth-Key
+                status = getattr(getattr(error, "response", None), "status_code", "")
+                results[name] = f"failed ({type(error).__name__} {status}), keeping the old copy"
     return results
 
 

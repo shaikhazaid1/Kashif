@@ -28,3 +28,8 @@ export function apiGet(path) {
 export function apiPost(path, body) {
   return apiRequest(path, { method: 'POST', body })
 }
+
+
+export function apiPatch(path, body) {
+  return apiRequest(path, { method: 'PATCH', body })
+}

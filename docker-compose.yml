@@ -47,8 +47,7 @@ services:
       - ./analyzer:/app
     environment:
       - WATCHFILES_FORCE_POLLING=true
-    # No "ports": only the backend can call it.
-    # No DATABASE_URL or JWT_SECRET: it has no secrets to steal.
+      - ABUSECH_AUTH_KEY=${ABUSECH_AUTH_KEY}   # free key for URLhaus, low value if leaked
     networks:
       - analysis               # receives links from the backend
       - egress                 # goes out to the internet to check websites

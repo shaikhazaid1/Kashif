@@ -1,6 +1,6 @@
 """Run with: docker exec kashif-analyzer python -m app.selftest_feeds"""
 from app.checks.url_checks import normalise_url, parse_url
-from app.feeds import FEED_DIR, download_feeds, threat_feeds
+from app.checks.threat_feeds import FEED_DIR, download_feeds, threat_feeds
 
 print("Downloading feeds...")
 for name, result in download_feeds().items():
