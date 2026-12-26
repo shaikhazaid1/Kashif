@@ -70,6 +70,8 @@ class Report(Base):
     indicators: Mapped[list["Indicator"]] = relationship(
         secondary=report_indicators, back_populates="reports"
     )
+    # The account that created the report (to show the reporter's name to staff)
+    submitter: Mapped["User"] = relationship(foreign_keys=[submitted_by])
 
 
 class Indicator(Base):

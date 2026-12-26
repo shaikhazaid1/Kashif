@@ -4,12 +4,13 @@ export function listStaff() {
   return apiGet('/api/admin/staff')
 }
 
-export function createStaff({ firstName, lastName, email, phone }) {
+export function createStaff({ firstName, lastName, email, phone, role }) {
   return apiPost('/api/admin/staff', {
     first_name: firstName,
     last_name: lastName,
     email,
     phone,
+    role,
   })
 }
 

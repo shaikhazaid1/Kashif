@@ -60,7 +60,7 @@ def create_staff(
         email=email,
         phone=f"+973{data.phone}",
         password_hash=hash_password(temporary_password),
-        role=Role.employee,
+        role=data.role,
         must_change_password=True,
     )
     db.add(user)

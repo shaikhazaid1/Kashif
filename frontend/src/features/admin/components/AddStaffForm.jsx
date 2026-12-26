@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { createStaff } from '../adminApi.js'
 
-const EMPTY_FORM = { firstName: '', lastName: '', email: '', phone: '' }
+const EMPTY_FORM = { firstName: '', lastName: '', email: '', phone: '', role: 'employee' }
+
+const ROLE_OPTIONS = [
+  { value: 'employee', label: 'Employee', hint: 'Reviews reports and investigates cases.' },
+  { value: 'admin', label: 'Admin', hint: 'Can also manage staff accounts and view the audit log.' },
+]
 
 function validate(form) {
   if (form.firstName.trim().length < 2) return 'First name must be at least 2 characters.'
@@ -39,6 +44,7 @@ function AddStaffForm({ onCreated, onCancel }) {
         lastName: form.lastName.trim(),
         email: form.email.trim(),
         phone: form.phone,
+        role: form.role,
       })
       onCreated(result)
     } catch (err) {
@@ -74,8 +80,30 @@ function AddStaffForm({ onCreated, onCancel }) {
         </div>
       </div>
 
+      <fieldset className="field staff-form__roles">
+        <legend className="field__label">Role</legend>
+        {ROLE_OPTIONS.map((option) => (
+          <label
+            key={option.value}
+            className={`staff-role${form.role === option.value ? ' staff-role--selected' : ''}`}
+          >
+            <input
+              type="radio"
+              name="role"
+              value={option.value}
+              checked={form.role === option.value}
+              onChange={updateField}
+            />
+            <span>
+              <span className="staff-role__label">{option.label}</span>
+              <span className="staff-role__hint">{option.hint}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
       <p className="staff-form__note">
-        A temporary password will be created. The employee sets up two-step verification on first sign-in.
+        A temporary password will be created. The new staff member sets up two-step verification on first sign-in.
       </p>
 
       {error && <p className="field__error" role="alert">{error}</p>}
@@ -83,7 +111,7 @@ function AddStaffForm({ onCreated, onCancel }) {
       <div className="staff-form__actions">
         <button type="button" className="btn btn--secondary" onClick={onCancel}>Cancel</button>
         <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Creating…' : 'Create employee'}
+          {isSubmitting ? 'Creating…' : form.role === 'admin' ? 'Create admin' : 'Create employee'}
         </button>
       </div>
     </form>

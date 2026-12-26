@@ -1,3 +1,6 @@
+import { Link } from 'react-router'                      // NEW
+import { useAuth } from '../../auth/AuthContext.jsx'      // NEW
+
 const LEVELS = {
     low: {
         label: 'Low risk',
@@ -29,6 +32,10 @@ function formatDateTime(value) {
 function RiskResult({ result }) {
     const level = LEVELS[result.risk_level]
     const hasReasons = result.reasons.length > 0
+
+    // NEW: citizens can report a risky link straight away
+    const { user } = useAuth()
+    const canReport = user.role === 'citizen' && result.risk_level !== 'low'
 
     return (
         <section className={`risk-card risk-card--${result.risk_level}`} aria-labelledby="risk-level">
@@ -86,6 +93,17 @@ function RiskResult({ result }) {
                 <p className="risk-card__note">
                     This is a risk assessment, not a guarantee. If you are unsure, do not open the link.
                 </p>
+
+                {/* NEW: opens the report form with this link already filled in */}
+                {canReport && (
+                    <Link
+                        to="/reports/new"
+                        state={{ link: result.url }}
+                        className="btn btn--primary risk-card__report"
+                    >
+                        Report this link
+                    </Link>
+                )}
             </div>
         </section>
     )

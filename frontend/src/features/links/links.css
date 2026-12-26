@@ -229,3 +229,19 @@
     border-bottom: 1px solid var(--color-border);
   }
 }
+
+.risk-card__report {
+  align-self: flex-start;
+  margin-top: var(--space-4);
+}
+
+.risk-card__reasons {
+  display: flex;
+  flex-direction: column;
+}
+
+
+.reason-list {
+  padding: 0;
+  margin: 0;
+}

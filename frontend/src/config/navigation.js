@@ -10,12 +10,16 @@ export const NAV_GROUPS = [
     id: 'links',
     items: [
       { to: '/links/check', label: 'Check a link', icon: 'link', roles: ALL_ROLES },
-      { label: 'My reports', icon: 'file', roles: ['citizen'], soon: true },
+      { to: '/reports/new', label: 'Report fraud', icon: 'flag', roles: ['citizen'] },
+      { to: '/reports/mine', label: 'My reports', icon: 'inbox', roles: ['citizen'] },
     ],
   },
   {
     id: 'cases',
-    items: [{ label: 'Investigations', icon: 'search', roles: STAFF_ROLES, soon: true }],
+    items: [
+      { to: '/staff/reports', label: 'Reports', icon: 'inbox', roles: STAFF_ROLES },
+      { label: 'Investigations', icon: 'network', roles: STAFF_ROLES, soon: true },
+    ],
   },
   {
     id: 'admin',

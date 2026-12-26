@@ -11,7 +11,7 @@ from app.analysis.router import router as links_router
 
 from app.auth import models  # noqa: F401
 from app.analysis import models as analysis_models  # noqa: F401
-from app.reports import models as reports_models  # noqa: F401
+from app.reports.router import router as reports_router
 from app.auth.router import router as auth_router
 from app.auth.mfa_router import router as mfa_router
 from app.core.database import Base, engine
@@ -31,6 +31,7 @@ app.include_router(auth_router)
 app.include_router(mfa_router)
 app.include_router(admin_router)
 app.include_router(links_router)
+app.include_router(reports_router)
 
 app.add_middleware(
     CORSMiddleware,

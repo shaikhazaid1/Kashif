@@ -1,0 +1,1 @@
+docker exec kashif-backend python -m app.tests.selftest_extraction
