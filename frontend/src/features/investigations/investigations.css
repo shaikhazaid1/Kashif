@@ -319,3 +319,132 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+
+
+/* ===== Relationship graph ===== */
+.case-graph {
+  height: 380px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.case-graph__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.case-graph__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.case-graph__key {
+  width: 14px;
+  height: 10px;
+  border: 2px solid;
+  border-radius: 3px;
+}
+
+.case-graph__key--review { border-color: var(--color-suspicious); }
+.case-graph__key--confirmed { border-color: var(--color-safe); }
+.case-graph__key--evidence {
+  width: 10px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-link);
+}
+
+
+/* ===== Graph + overview side by side ===== */
+.case-insights {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.case-insights .case-graph {
+  height: 320px;
+}
+
+.case-overview__heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.case-overview__heading:not(:first-child) {
+  margin-top: var(--space-6);
+}
+
+.case-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-bars__label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.case-bars__type {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.case-bars__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  text-align: start;
+}
+
+.case-bars__count {
+  font-weight: 700;
+}
+
+.case-bars__track {
+  height: 8px;
+  overflow: hidden;
+  background: var(--color-bg);
+  border-radius: var(--radius-full);
+}
+
+.case-bars__fill {
+  height: 100%;
+  background: var(--color-link);
+  border-radius: inherit;
+}
+
+.case-bars__fill--channel {
+  background: var(--color-suspicious);
+}
+
+@media (max-width: 960px) {
+  .case-insights {
+    grid-template-columns: 1fr;
+  }
+}
