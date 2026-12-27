@@ -9,6 +9,7 @@ from app.auth.models import User
 from app.auth.schemas import MfaCodeRequest
 from app.core.database import get_db
 from app.core.rate_limit import limiter
+from app.audit import service as audit
 
 router = APIRouter(prefix="/api/auth/mfa", tags=["mfa"])
 
@@ -58,11 +59,13 @@ def mfa_verify(
 
     if not pyotp.TOTP(user.mfa_secret).verify(data.code, valid_window=1):
         register_failure(user, db)
+        audit.record(db, audit.MFA_FAILED, request, user=user)
         raise HTTPException(status_code=401, detail="Invalid code.")
 
     user.mfa_enabled = True
     register_success(user, db)
     db.commit()
+    audit.record(db, audit.LOGIN_SUCCESS, request, user=user, details={"mfa": True})
 
     clear_auth_cookies(response)
     set_access_cookie(response, user)

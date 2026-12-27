@@ -8,7 +8,8 @@ from slowapi.errors import RateLimitExceeded
 from app.analysis.router import router as links_router
 from app.investigation import models as investigation_models  # noqa: F401
 from app.investigation.router import router as cases_router
-
+from app.audit import models as audit_models  # noqa: F401
+from app.audit.router import router as audit_router
 
 
 from app.auth import models  # noqa: F401
@@ -35,6 +36,7 @@ app.include_router(admin_router)
 app.include_router(links_router)
 app.include_router(reports_router)
 app.include_router(cases_router)
+app.include_router(audit_router)
 
 app.add_middleware(
     CORSMiddleware,
