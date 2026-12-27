@@ -1,15 +1,18 @@
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
-    Column, DateTime, Enum, ForeignKey, Numeric, String, Table, Text,
+    Column, Date, DateTime, Enum, ForeignKey, Numeric, String, Table, Text,
     UniqueConstraint, func,
 )
+
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
 
 
 class ReportSource(str, enum.Enum):
@@ -56,6 +59,10 @@ class Report(Base):
     source: Mapped[ReportSource] = mapped_column(Enum(ReportSource, name="report_source"))
     message_text: Mapped[str] = mapped_column(Text)
     amount_lost: Mapped[Decimal] = mapped_column(Numeric(12, 3), default=Decimal("0"))  # BHD has 3 decimals
+        # The scammer's phone, bank account or link, if the victim knows it (often the only evidence for calls)
+    scammer_contact: Mapped[str | None] = mapped_column(String(300), default=None)
+    # When the fraud happened, which can be days before it was reported
+    incident_date: Mapped[date | None] = mapped_column(Date, default=None)
     status: Mapped[ReportStatus] = mapped_column(
         Enum(ReportStatus, name="report_status"), default=ReportStatus.new
     )

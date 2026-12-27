@@ -334,3 +334,56 @@ a.btn {
   padding: 0;
   margin: 0;
 }
+
+
+
+/* ===== Field errors ===== */
+.field__error {
+  margin: 0;
+  font-size: var(--font-size-xs, 12px);
+  color: var(--color-danger, #e5484d);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger, #e5484d);
+}
+
+/* ===== Scammer contact field ===== */
+.contact-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.contact-field legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.contact-field__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.contact-field__type {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border, #2a3441);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted, #8b949e);
+  font-size: var(--font-size-xs, 12px);
+  cursor: pointer;
+}
+
+.contact-field__type:hover {
+  color: var(--color-text, inherit);
+}
+
+.contact-field__type--active {
+  border-color: var(--color-primary, #4f8cff);
+  background: rgb(79 140 255 / 0.12);
+  color: var(--color-text, inherit);
+}

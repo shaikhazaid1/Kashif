@@ -2,12 +2,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.models import User
+from app.investigation.service import link_new_report
+from app.notifications.service import notify_new_report
 from app.reports.extraction import extract_indicators
 from app.reports.integrity import fingerprint
 from app.reports.models import Indicator, Report
 from app.reports.schemas import ReportCreate, StaffReportCreate
-from app.investigation.service import link_new_report
-from app.notifications.service import notify_new_report
 
 
 def _get_or_create_indicator(db: Session, kind, value: str) -> Indicator:
@@ -25,6 +25,8 @@ def create_report(db: Session, submitter: User, data: ReportCreate) -> Report:
         source=data.source,
         message_text=data.message_text.strip(),
         amount_lost=data.amount_lost,
+        scammer_contact=data.scammer_contact,
+        incident_date=data.incident_date,
     )
     if isinstance(data, StaffReportCreate):
         report.victim_name = data.victim_name.strip()
@@ -33,26 +35,26 @@ def create_report(db: Session, submitter: User, data: ReportCreate) -> Report:
     db.add(report)
     db.flush()          # sends the INSERT, so the database fills in created_at
     db.refresh(report)  # reads created_at back, because the fingerprint includes it
-    db.commit()
+
+    # FR-10: look for evidence in the message and in the scammer's contact details
+    searchable_text = report.message_text
+    if report.scammer_contact:
+        searchable_text += "\n" + report.scammer_contact
+
+    # dict.fromkeys removes duplicates if the same number is in both places
+    found = dict.fromkeys(extract_indicators(searchable_text))
+    report.indicators = [_get_or_create_indicator(db, kind, value) for kind, value in found]
+
+    # SR-08: fingerprint the report so any later change can be detected
+    report.sha256_hash = fingerprint(report)
+
+    db.commit()  # one commit: the report, its evidence and its fingerprint are saved together
     db.refresh(report)
 
     # FR-11: check straight away whether this report belongs to a campaign
     link_new_report(db, report)
     db.refresh(report)
+
+    # FR-14: tell the staff (after linking, so the message can name the case)
     notify_new_report(db, report)
-    return report
-
-
-
-    # FR-10: extract the evidence and link it to the report
-    report.indicators = [
-        _get_or_create_indicator(db, kind, value)
-        for kind, value in extract_indicators(report.message_text)
-    ]
-
-    # SR-08: fingerprint the report so any later change can be detected
-    report.sha256_hash = fingerprint(report)
-
-    db.commit()
-    db.refresh(report)
     return report
