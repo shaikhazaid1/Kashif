@@ -20,6 +20,9 @@ const ACTIONS = {
     'case.status_changed': { label: 'Case status changed', badge: 'badge--neutral' },
     'case.summary_approved': { label: 'Case summary approved', badge: 'badge--success' },
     'case.report_exported': { label: 'Case report exported (PDF)', badge: 'badge--neutral' },
+    'block.requested': { label: 'Blocking requested', badge: 'badge--warning' },
+    'block.approved': { label: 'Blocking approved', badge: 'badge--success' },
+    'block.rejected': { label: 'Blocking rejected', badge: 'badge--neutral' },
 }
 
 function formatDateTime(value) {

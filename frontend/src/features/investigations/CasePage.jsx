@@ -9,6 +9,7 @@ import CaseStats from './components/CaseStats.jsx'
 import CaseSummaryPanel from './components/CaseSummaryPanel.jsx'
 import CaseTimeline from './components/CaseTimeline.jsx'
 import './investigations.css'
+import BlockingPanel from '../blocking/components/BlockingPanel.jsx'
 
 function CasePage() {
     const { caseId } = useParams()
@@ -98,6 +99,12 @@ function CasePage() {
             <section className="case-card">
                 <h2 className="case-card__title">Case summary</h2>
                 <CaseSummaryPanel caseId={caseId} />
+            </section>
+
+            {/* FR-17: requests to block evidence, approved by a second person */}
+            <section className="case-card">
+                <h2 className="case-card__title">Blocking requests</h2>
+                <BlockingPanel caseId={caseId} />
             </section>
 
             <div className="case-layout">

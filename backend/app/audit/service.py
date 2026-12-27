@@ -20,6 +20,9 @@ CASE_STATUS_CHANGED = "case.status_changed"
 REPORT_SUBMITTED = "report.submitted"
 CASE_SUMMARY_APPROVED = "case.summary_approved"
 CASE_REPORT_EXPORTED = "case.report_exported"
+BLOCK_REQUESTED = "block.requested"
+BLOCK_APPROVED = "block.approved"
+BLOCK_REJECTED = "block.rejected"
 
 
 def record(
