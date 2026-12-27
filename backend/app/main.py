@@ -6,6 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from slowapi.errors import RateLimitExceeded
 from app.analysis.router import router as links_router
+from app.investigation import models as investigation_models  # noqa: F401
+from app.investigation.router import router as cases_router
 
 
 
@@ -32,6 +34,7 @@ app.include_router(mfa_router)
 app.include_router(admin_router)
 app.include_router(links_router)
 app.include_router(reports_router)
+app.include_router(cases_router)
 
 app.add_middleware(
     CORSMiddleware,

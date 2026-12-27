@@ -16,6 +16,8 @@ import MyReportsPage from './features/reports/MyReportsPage.jsx'
 import StaffReportsPage from './features/reports/StaffReportsPage.jsx'
 import AppLayout from './layouts/AppLayout.jsx'
 import GuestLayout from './layouts/GuestLayout.jsx'
+import CasesPage from './features/investigations/CasesPage.jsx'
+import CasePage from './features/investigations/CasePage.jsx'
 
 function App() {
   return (
@@ -45,7 +47,13 @@ function App() {
           {/* Employees and admins */}
           <Route element={<RoleRoute allowedRoles={['employee', 'admin']} />}>
             <Route path="/staff/reports" element={<StaffReportsPage />} />
+            <Route element={<RoleRoute allowedRoles={['employee', 'admin']} />}>
+              <Route path="/staff/reports" element={<StaffReportsPage />} />
+              <Route path="/investigations" element={<CasesPage />} />
+              <Route path="/investigations/:caseId" element={<CasePage />} />
+            </Route>
           </Route>
+
 
           {/* Admins only */}
           <Route element={<RoleRoute allowedRoles={['admin']} />}>

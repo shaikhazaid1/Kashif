@@ -18,7 +18,7 @@ export const NAV_GROUPS = [
     id: 'cases',
     items: [
       { to: '/staff/reports', label: 'Reports', icon: 'inbox', roles: STAFF_ROLES },
-      { label: 'Investigations', icon: 'network', roles: STAFF_ROLES, soon: true },
+      { to: '/investigations', label: 'Investigations', icon: 'network', roles: STAFF_ROLES },
     ],
   },
   {
