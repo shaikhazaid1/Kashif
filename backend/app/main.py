@@ -20,6 +20,10 @@ from app.auth.mfa_router import router as mfa_router
 from app.core.database import Base, engine
 from app.core.rate_limit import limiter, rate_limit_exceeded_handler
 from app.admin.router import router as admin_router
+from app.notifications import models as notification_models  # noqa: F401
+from app.notifications.router import router as notifications_router
+
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -37,6 +41,7 @@ app.include_router(links_router)
 app.include_router(reports_router)
 app.include_router(cases_router)
 app.include_router(audit_router)
+app.include_router(notifications_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,14 +1,17 @@
 import { useLocation } from 'react-router'
 import { useTheme } from '../hooks/useTheme.js'
+import { useAuth } from '../features/auth/AuthContext.jsx'
 import { getPageMeta } from '../config/navigation.js'
 import { MoonIcon, SunIcon } from './ThemeIcons.jsx'
 import Icon from './Icon.jsx'
+import NotificationBell from '../features/notifications/components/NotificationBell.jsx'
 
 function AppBar({ collapsed, onToggleSidebar }) {
   const { pathname } = useLocation()
   const page = getPageMeta(pathname)
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === 'dark'
+  const { user } = useAuth()
 
   return (
     <header className="app-bar">
@@ -30,6 +33,9 @@ function AppBar({ collapsed, onToggleSidebar }) {
       </span>
 
       <div className="app-bar__actions">
+        {/* FR-14: only staff get notifications */}
+        {user && user.role !== 'citizen' && <NotificationBell />}
+
         <button type="button" className="app-bar__button" lang="ar" disabled title="Arabic is coming soon">
           العربية
         </button>

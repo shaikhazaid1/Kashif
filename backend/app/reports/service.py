@@ -7,6 +7,7 @@ from app.reports.integrity import fingerprint
 from app.reports.models import Indicator, Report
 from app.reports.schemas import ReportCreate, StaffReportCreate
 from app.investigation.service import link_new_report
+from app.notifications.service import notify_new_report
 
 
 def _get_or_create_indicator(db: Session, kind, value: str) -> Indicator:
@@ -38,7 +39,10 @@ def create_report(db: Session, submitter: User, data: ReportCreate) -> Report:
     # FR-11: check straight away whether this report belongs to a campaign
     link_new_report(db, report)
     db.refresh(report)
+    notify_new_report(db, report)
     return report
+
+
 
     # FR-10: extract the evidence and link it to the report
     report.indicators = [
