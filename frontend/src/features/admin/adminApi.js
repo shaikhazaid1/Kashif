@@ -25,3 +25,8 @@ export function activateStaff(userId) {
 export function resetStaffMfa(userId) {
   return apiPost(`/api/admin/staff/${userId}/reset-mfa`)
 }
+
+
+export function listAuditLogs(action) {
+  return apiGet(action ? `/api/admin/audit-logs?action=${action}` : '/api/admin/audit-logs')
+}

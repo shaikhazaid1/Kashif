@@ -328,3 +328,27 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+
+/* ===== Audit log ===== */
+.audit-filter {
+  min-width: 240px;
+}
+
+.audit-table__time,
+.audit-table__ip {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.audit-table__user {
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.audit-table__details {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}

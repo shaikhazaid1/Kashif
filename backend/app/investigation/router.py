@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -12,6 +12,7 @@ from app.core.database import get_db
 from app.investigation.models import Case, CaseReport, LinkStatus
 from app.investigation.schemas import CaseDetailOut, CaseStatusUpdate, CaseSummaryOut
 from app.reports.models import Report
+from app.audit import service as audit
 
 router = APIRouter(prefix="/api/cases", tags=["cases"])
 
@@ -80,7 +81,8 @@ def get_case(
     return _detail(_load_case(db, case_id))
 
 
-def _review(db: Session, case_id: uuid.UUID, report_id: uuid.UUID, reviewer: User, status: LinkStatus) -> CaseDetailOut:
+def _review(db: Session, request: Request, case_id: uuid.UUID, report_id: uuid.UUID,
+            reviewer: User, status: LinkStatus) -> CaseDetailOut:
     case = _load_case(db, case_id)
     link = next((link for link in case.links if link.report_id == report_id), None)
     if link is None:
@@ -91,39 +93,51 @@ def _review(db: Session, case_id: uuid.UUID, report_id: uuid.UUID, reviewer: Use
     link.reviewed_at = datetime.now(timezone.utc) # and when
     case.updated_at = datetime.now(timezone.utc)
     db.commit()
+
+    action = audit.CASE_LINK_APPROVED if status == LinkStatus.approved else audit.CASE_LINK_REJECTED
+    audit.record(db, action, request, user=reviewer, target_type="case", target_id=case.id,
+                 details={"case": case.title, "report": str(report_id)[:8].upper()})
     return _detail(_load_case(db, case_id))
 
 
 @router.post("/{case_id}/reports/{report_id}/approve", response_model=CaseDetailOut)
 def approve_link(
+    request: Request,
     case_id: uuid.UUID,
     report_id: uuid.UUID,
     current_user: User = Depends(require_role(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     """FR-12: an employee confirms that the report belongs to the case."""
-    return _review(db, case_id, report_id, current_user, LinkStatus.approved)
+    return _review(db, request, case_id, report_id, current_user, LinkStatus.approved)
 
 
 @router.post("/{case_id}/reports/{report_id}/reject", response_model=CaseDetailOut)
 def reject_link(
+    request: Request,
     case_id: uuid.UUID,
     report_id: uuid.UUID,
     current_user: User = Depends(require_role(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     """FR-12: an employee decides the report is not related to the case."""
-    return _review(db, case_id, report_id, current_user, LinkStatus.rejected)
+    return _review(db, request, case_id, report_id, current_user, LinkStatus.rejected)
 
 
 @router.patch("/{case_id}/status", response_model=CaseDetailOut)
 def update_case_status(
+    request: Request,
     case_id: uuid.UUID,
     data: CaseStatusUpdate,
     current_user: User = Depends(require_role(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     case = _load_case(db, case_id)
+    old_status = case.status
     case.status = data.status
     db.commit()
+
+    if old_status != data.status:
+        audit.record(db, audit.CASE_STATUS_CHANGED, request, user=current_user, target_type="case",
+                     target_id=case.id, details={"case": case.title, "from": old_status.value, "to": data.status.value})
     return _detail(_load_case(db, case_id))

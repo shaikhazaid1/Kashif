@@ -25,7 +25,7 @@ export const NAV_GROUPS = [
     id: 'admin',
     items: [
       { to: '/admin/staff', label: 'Staff', icon: 'users', roles: ['admin'] },
-      { label: 'Audit log', icon: 'log', roles: ['admin'], soon: true },
+      { to: '/admin/audit-log', label: 'Audit log', icon: 'log', roles: ['admin'] },
     ],
   },
 ]

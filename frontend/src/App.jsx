@@ -18,6 +18,7 @@ import AppLayout from './layouts/AppLayout.jsx'
 import GuestLayout from './layouts/GuestLayout.jsx'
 import CasesPage from './features/investigations/CasesPage.jsx'
 import CasePage from './features/investigations/CasePage.jsx'
+import AuditLogPage from './features/admin/AuditLogPage.jsx'
 
 function App() {
   return (
@@ -55,9 +56,10 @@ function App() {
           </Route>
 
 
-          {/* Admins only */}
+                {/* Admins only */}
           <Route element={<RoleRoute allowedRoles={['admin']} />}>
             <Route path="/admin/staff" element={<StaffPage />} />
+            <Route path="/admin/audit-log" element={<AuditLogPage />} />
           </Route>
         </Route>
       </Route>

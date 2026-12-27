@@ -17,6 +17,7 @@ REPORT_STATUS_CHANGED = "report.status_changed"
 CASE_LINK_APPROVED = "case.link_approved"
 CASE_LINK_REJECTED = "case.link_rejected"
 CASE_STATUS_CHANGED = "case.status_changed"
+REPORT_SUBMITTED = "report.submitted"
 
 
 def record(

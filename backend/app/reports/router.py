@@ -14,6 +14,7 @@ from app.reports.schemas import (
     ReportCreate, ReportOut, ReportStatusUpdate, StaffReportCreate, StaffReportOut,
 )
 from app.reports.service import create_report
+from app.audit import service as audit
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
@@ -39,7 +40,10 @@ def submit_report(
     current_user: User = Depends(require_role(Role.citizen)),
     db: Session = Depends(get_db),
 ):
-    return create_report(db, current_user, data)
+    report = create_report(db, current_user, data)
+    audit.record(db, audit.REPORT_SUBMITTED, request, user=current_user,
+                 target_type="report", target_id=report.id)
+    return report
 
 
 @router.get("/mine", response_model=list[ReportOut])
@@ -82,11 +86,15 @@ def submit_report_for_victim(
     current_user: User = Depends(require_role(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
-    return create_report(db, current_user, data)
+    report = create_report(db, current_user, data)
+    audit.record(db, audit.REPORT_SUBMITTED, request, user=current_user,
+                 target_type="report", target_id=report.id, details={"for_victim": True})
+    return report
 
 
 @router.patch("/{report_id}/status", response_model=StaffReportOut)
 def update_status(
+    request: Request,
     report_id: uuid.UUID,
     data: ReportStatusUpdate,
     current_user: User = Depends(require_role(*STAFF_ROLES)),
@@ -95,9 +103,15 @@ def update_status(
     report = _load_report(db, report_id)
     if report is None:
         raise HTTPException(status_code=404, detail="Report not found.")
+
+    old_status = report.status
     report.status = data.status  # the fingerprint does not include the status, so it stays valid
     db.commit()
     db.refresh(report)
+
+    if old_status != data.status:
+        audit.record(db, audit.REPORT_STATUS_CHANGED, request, user=current_user, target_type="report",
+                     target_id=report.id, details={"from": old_status.value, "to": data.status.value})
     return report
 
 
