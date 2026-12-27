@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { approveLink, getCase, rejectLink, updateCaseStatus } from './casesApi.js'
 import { CASE_STATUS } from './caseLabels.js'
-import CaseStats from './components/CaseStats.jsx'
-import CaseTimeline from './components/CaseTimeline.jsx'
-import CaseLinkCard from './components/CaseLinkCard.jsx'
-import './investigations.css'
 import CaseGraph from './components/CaseGraph.jsx'
+import CaseLinkCard from './components/CaseLinkCard.jsx'
 import CaseOverview from './components/CaseOverview.jsx'
+import CaseStats from './components/CaseStats.jsx'
+import CaseSummaryPanel from './components/CaseSummaryPanel.jsx'
+import CaseTimeline from './components/CaseTimeline.jsx'
+import './investigations.css'
 
 function CasePage() {
     const { caseId } = useParams()
@@ -92,6 +93,13 @@ function CasePage() {
                     <CaseOverview links={caseData.links} />
                 </section>
             </div>
+
+            {/* FR-15, FR-16: written summary, approval and PDF */}
+            <section className="case-card">
+                <h2 className="case-card__title">Case summary</h2>
+                <CaseSummaryPanel caseId={caseId} />
+            </section>
+
             <div className="case-layout">
                 <section className="case-card">
                     <h2 className="case-card__title">Linked reports</h2>

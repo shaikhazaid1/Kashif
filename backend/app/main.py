@@ -22,6 +22,7 @@ from app.core.rate_limit import limiter, rate_limit_exceeded_handler
 from app.admin.router import router as admin_router
 from app.notifications import models as notification_models  # noqa: F401
 from app.notifications.router import router as notifications_router
+from app.investigation.summary_router import router as case_summary_router
 
 
 
@@ -42,6 +43,7 @@ app.include_router(reports_router)
 app.include_router(cases_router)
 app.include_router(audit_router)
 app.include_router(notifications_router)
+app.include_router(case_summary_router)
 
 app.add_middleware(
     CORSMiddleware,

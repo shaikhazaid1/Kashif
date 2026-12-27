@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, Float, ForeignKey, String, func
+from sqlalchemy import DateTime, Enum, Float, ForeignKey, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -18,6 +18,11 @@ class LinkStatus(str, enum.Enum):
     suggested = "suggested"   # found by the system, waiting for an employee
     approved = "approved"     # confirmed by an employee (FR-12)
     rejected = "rejected"     # an employee decided it is not related
+
+
+class SummaryStatus(str, enum.Enum):
+    draft = "draft"          # can still be edited
+    approved = "approved"    # locked, can be exported as a PDF (FR-16)
 
 
 class Case(Base):
@@ -55,3 +60,24 @@ class CaseReport(Base):
 
     case: Mapped["Case"] = relationship(back_populates="links")
     report: Mapped["Report"] = relationship()
+
+
+class CaseSummary(Base):
+    """FR-15/16: the written summary of a case. One per case."""
+    __tablename__ = "case_summaries"
+
+    case_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cases.id", ondelete="CASCADE"), primary_key=True)
+    text: Mapped[str] = mapped_column(Text)
+    status: Mapped[SummaryStatus] = mapped_column(
+        Enum(SummaryStatus, name="summary_status"), default=SummaryStatus.draft
+    )
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), default=None)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), default=None)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    # SR-08: fingerprint taken when the summary is approved
+    sha256_hash: Mapped[str | None] = mapped_column(String(64), default=None)
+
+    approver: Mapped["User"] = relationship(foreign_keys=[approved_by])
