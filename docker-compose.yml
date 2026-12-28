@@ -18,7 +18,26 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - data                   # only the backend can reach the database
+      - data                   # only db-init and the backend can reach the database
+
+  db-init:                     # runs once: creates tables and the limited account (SR-07)
+    build: ./backend
+    container_name: kashif-db-init
+    command: ["python", "-m", "app.core.init_db"]
+    volumes:
+      - ./backend:/app
+    environment:
+      # Only this short-lived container gets the owner's password
+      - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - APP_DB_USER=${APP_DB_USER}
+      - APP_DB_PASSWORD=${APP_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - data
 
   backend:
     build: ./backend
@@ -30,13 +49,14 @@ services:
     environment:
       - FRONTEND_ORIGIN=http://localhost:5173
       - WATCHFILES_FORCE_POLLING=true   # needed for Docker on Windows
-      - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # SR-07: the limited account, never the owner
+      - DATABASE_URL=postgresql+psycopg://${APP_DB_USER}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
       - JWT_SECRET=${JWT_SECRET} #Get the value(password) from the .env file
       # Trust the visitor's IP (X-Forwarded-For) only when the request comes from Caddy
       - FORWARDED_ALLOW_IPS=172.30.0.10
     depends_on:
-      db:
-        condition: service_healthy   # wait until the database is ready
+      db-init:
+        condition: service_completed_successfully   # start only after the database is prepared
     networks:
       - default                # so port 8000 still works from the browser
       - data                   # to reach the database
@@ -91,7 +111,7 @@ volumes:
 
 networks:
   data:
-    internal: true             # no internet: only backend and db
+    internal: true             # no internet: only db-init, backend and db
   analysis:
     internal: true             # no internet: only backend and analyzer
   egress:                      # internet access for the analyzer only
