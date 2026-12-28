@@ -17,14 +17,14 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    networks:                  
+    networks:
       - data                   # only the backend can reach the database
 
   backend:
     build: ./backend
     container_name: kashif-backend
     ports:
-      - "8000:8000"            # host:container
+      - "8000:8000"            # development only (/docs). In the demo everything goes through Caddy
     volumes:
       - ./backend:/app         # live code changes without rebuilding
     environment:
@@ -32,13 +32,16 @@ services:
       - WATCHFILES_FORCE_POLLING=true   # needed for Docker on Windows
       - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       - JWT_SECRET=${JWT_SECRET} #Get the value(password) from the .env file
-    depends_on: 
+      # Trust the visitor's IP (X-Forwarded-For) only when the request comes from Caddy
+      - FORWARDED_ALLOW_IPS=172.30.0.10
+    depends_on:
       db:
         condition: service_healthy   # wait until the database is ready
-    networks:                  
+    networks:
       - default                # so port 8000 still works from the browser
       - data                   # to reach the database
       - analysis               # to reach the link analyzer
+      - web                    # receives requests from Caddy
 
   analyzer:                    # isolated link analysis service (SR-06)
     build: ./analyzer
@@ -52,7 +55,7 @@ services:
       - analysis               # receives links from the backend
       - egress                 # goes out to the internet to check websites
 
-  frontend:
+  frontend:                    # development server (localhost:5173)
     build: ./frontend
     container_name: kashif-frontend
     ports:
@@ -61,11 +64,11 @@ services:
       - ./frontend:/app
       - /app/node_modules      # keep the container's node_modules
     environment:
-      - VITE_API_URL=http://localhost:8000      # the browser calls the API here
+      - VITE_API_URL=http://localhost:8000
     depends_on:
       - backend
 
-  caddy:
+  caddy:                       # HTTPS entry point with security headers (SR-03, SR-10)
     image: caddy:2-alpine
     container_name: kashif-caddy
     ports:
@@ -73,18 +76,27 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro   # read-only config
-      - caddy_data:/data                       # stores TLS certificates
+      - ./frontend/dist:/srv:ro               # the built React app, read-only
+      - caddy_data:/data                      # stores the certificates
     depends_on:
       - backend
-      - frontend
+    networks:
+      default: {}              # to publish ports 80 and 443
+      web:
+        ipv4_address: 172.30.0.10   # fixed address, so the backend knows it is Caddy
 
 volumes:
   kashif_db_data:
   caddy_data:
 
-networks:                      
+networks:
   data:
     internal: true             # no internet: only backend and db
   analysis:
     internal: true             # no internet: only backend and analyzer
   egress:                      # internet access for the analyzer only
+  web:                         # Caddy to backend only
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
