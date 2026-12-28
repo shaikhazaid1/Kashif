@@ -10,4 +10,4 @@ slowapi
 httpx  # the backend calls the link analysis service with it
 tldextract  # finds the real domain of links found in reports
 scikit-learn  # TF-IDF text similarity for case linking
-weasyprint>=63,<66
+weasyprint>=70
